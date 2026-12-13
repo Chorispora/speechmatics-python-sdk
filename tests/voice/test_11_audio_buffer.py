@@ -90,6 +90,19 @@ async def test_buffer():
 
 
 @pytest.mark.asyncio
+async def test_buffer_keeps_partial_sample_for_next_frame():
+    buffer = AudioBuffer(sample_rate=16000, frame_size=160, sample_width=2)
+    first = b"\x01\x02" * 160
+    second = b"\x03\x04" * 160
+
+    await buffer.put_bytes(first + second[:1])
+    assert await buffer.get_frames(0.0, 0.01) == first
+
+    await buffer.put_bytes(second[1:])
+    assert await buffer.get_frames(0.01, 0.02) == second
+
+
+@pytest.mark.asyncio
 async def test_buffer_bytes():
     """Test AudioBuffer with byte payloads"""
 
